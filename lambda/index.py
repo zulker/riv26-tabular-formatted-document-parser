@@ -49,7 +49,12 @@ def convert_to_imgs(pdf_path):
         content = f.read()
     logger.info(content[:1500])
     folder_path = '/tmp/'
-    file_names = pdf2image.convert_from_bytes(content, dpi=500, output_folder=folder_path, fmt='JPEG', paths_only=True)
+    # 200 dpi is sufficient for Textract OCR on tabular data and uses ~6x less
+    # memory and /tmp space than 500 dpi (area scales with dpi^2).  At 500 dpi
+    # a multi-page PDF can exhaust the 512 MB /tmp limit or the 768 MB Lambda
+    # memory limit, killing the process before the DynamoDB status row is
+    # updated — leaving the frontend polling in an infinite-loading state.
+    file_names = pdf2image.convert_from_bytes(content, dpi=200, output_folder=folder_path, fmt='JPEG', paths_only=True)
     logger.info(f'PDFs are {glob.glob(folder_path+"*.pdf")}')
     logger.info(f'Images are {file_names}')
     return file_names 
