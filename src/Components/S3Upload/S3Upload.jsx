@@ -116,16 +116,12 @@ class S3Upload extends Component {
         if (this.props.status !== prevProps.status) {
             if (this.props.status.status === "Error") {
                 const {loadingInterval} = this.state;
-                const {clearProcessingState, enqueueAppNotification, processingFinished} = this.props;
                 clearInterval(loadingInterval);
                 this.setState({
                     loadingProgress: 0,
                     isProcessing: false,
                     status: "Error",
                 });
-                processingFinished();
-                clearProcessingState();
-                enqueueAppNotification({type: "error", message: "File processing error occurred: " + this.props.status.errorMessage});
             } else {
                 this.setState({
                     status: this.props.status.status,
@@ -219,7 +215,7 @@ class S3Upload extends Component {
             },
             (err) => {
                 updateProcessingStatus({id: key, status: "Error", errorMessage: "File processing error occurred: " + err.message});
-                return alert('Error uploading file: ', err.message);
+                throw err;
             }
         ).then(() => {
             this.setProcessingTimeout();
@@ -227,6 +223,12 @@ class S3Upload extends Component {
                 displayFileOptions: false,
                 fileName: "",
             });
+        }).catch((err) => {
+            clearInterval(this.state.loadingInterval);
+            this.props.processingFinished();
+            this.props.clearProcessingState();
+            this.setState({ isProcessing: false, loadingProgress: 0 });
+            this.props.enqueueAppNotification({type: "error", message: "File upload failed."});
         });
     }
 
