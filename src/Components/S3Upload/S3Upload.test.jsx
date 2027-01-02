@@ -113,6 +113,16 @@ describe('S3Upload handleSubmit error handling', () => {
             { timeout: 2000 }
         );
 
+        // Assert the spinner stops — isProcessing must return to false so the
+        // loading message disappears and the upload button becomes visible again.
+        await waitFor(
+            () => {
+                expect(document.querySelector('.loading-message')).toBeNull();
+                expect(document.getElementById('submit-btn')).not.toBeNull();
+            },
+            { timeout: 2000 }
+        );
+
         window.removeEventListener('unhandledrejection', onUnhandledRejection);
     });
 });

@@ -219,7 +219,6 @@ class S3Upload extends Component {
             },
             (err) => {
                 updateProcessingStatus({id: key, status: "Error", errorMessage: "File processing error occurred: " + err.message});
-                this.props.enqueueAppNotification({type: "error", message: "File upload error: " + err.message});
                 throw err;
             }
         ).then(() => {
@@ -229,6 +228,7 @@ class S3Upload extends Component {
                 fileName: "",
             });
         }).catch((err) => {
+            clearInterval(this.state.loadingInterval);
             this.props.processingFinished();
             this.props.clearProcessingState();
             this.setState({ isProcessing: false, loadingProgress: 0 });
