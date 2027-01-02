@@ -116,16 +116,12 @@ class S3Upload extends Component {
         if (this.props.status !== prevProps.status) {
             if (this.props.status.status === "Error") {
                 const {loadingInterval} = this.state;
-                const {clearProcessingState, enqueueAppNotification, processingFinished} = this.props;
                 clearInterval(loadingInterval);
                 this.setState({
                     loadingProgress: 0,
                     isProcessing: false,
                     status: "Error",
                 });
-                processingFinished();
-                clearProcessingState();
-                enqueueAppNotification({type: "error", message: "File processing error occurred: " + this.props.status.errorMessage});
             } else {
                 this.setState({
                     status: this.props.status.status,
